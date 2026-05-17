@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>KTTK - Test Frontend</title>
+  <style>body{font-family:Arial;padding:16px}button{margin:6px}</style>
+</head>
+<body>
+  <h2>KTTK - Simple Frontend</h2>
+  <div>
+    <label>User ID: <input id="userId" value="1" /></label>
+    <button id="createBtn">Create Order</button>
+    <button id="getBtn">Get Orders</button>
+  </div>
+  <pre id="out" style="background:#f7f7f7;padding:10px;border:1px solid #ddd;margin-top:12px;max-height:400px;overflow:auto"></pre>
+
+  <script>
+    const out = document.getElementById('out');
+    const base = 'http://localhost:8083';
+
+    document.getElementById('createBtn').addEventListener('click', async ()=>{
+      const userId = parseInt(document.getElementById('userId').value || '1');
+      const body = { userId: userId };
+      out.textContent = 'Creating...';
+      try{
+        const res = await fetch(base + '/orders', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      }catch(e){ out.textContent = 'Error: ' + e }
+    });
+
+    document.getElementById('getBtn').addEventListener('click', async ()=>{
+      out.textContent = 'Loading...';
+      try{
+        const res = await fetch(base + '/orders');
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      }catch(e){ out.textContent = 'Error: ' + e }
+    });
+  </script>
+</body>
+</html>
